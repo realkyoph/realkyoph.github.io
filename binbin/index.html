@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <meta name="description" content="彬彬，欢迎你。愿你所愿皆成真，所行皆坦途。">
   <title>欢迎你，彬彬 ✨</title>
@@ -23,6 +23,11 @@
     html, body {
       height: 100%;
       margin: 0;
+      /* 关闭移动端页面缩放：禁止双指缩放与双击放大（滚动仍可用） */
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
@@ -545,6 +550,17 @@
       bless.addEventListener("click", party);
       replay.addEventListener("click", function () {
         if (!reduceMotion) celebrate();
+      });
+
+      /* ---------- 禁止双指 / 双击放大 ---------- */
+      /* iOS Safari 会忽略 user-scalable=no，这里再加一层拦截 */
+      function blockPinch(ev) {
+        if (ev.touches && ev.touches.length > 1) ev.preventDefault();
+      }
+      document.addEventListener("touchstart", blockPinch, { passive: false });
+      document.addEventListener("touchmove", blockPinch, { passive: false });
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+        document.addEventListener(type, function (ev) { ev.preventDefault(); }, { passive: false });
       });
 
       /* 轻触卡片也可以来一点彩纸 */
